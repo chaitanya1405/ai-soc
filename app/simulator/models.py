@@ -1,7 +1,9 @@
-﻿from pydantic import BaseModel
+﻿from pydantic import BaseModel, ConfigDict
 
 
 class Employee(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
     name: str
     email: str
@@ -10,6 +12,8 @@ class Employee(BaseModel):
 
 
 class Company(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
     name: str
     employees: list[Employee]
