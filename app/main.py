@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 from fastapi import Depends, FastAPI, HTTPException
 from sqlalchemy.orm import Session
 
+from app.ai.embeddings import EmbeddingProvider
 from app.ai.investigator import investigate_incident
 from app.ai.provider import OllamaProvider
 from app.db import get_db
@@ -27,6 +28,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="AI-SOC", lifespan=lifespan)
 
 llm_provider = OllamaProvider()
+embedding_provider = EmbeddingProvider()
 
 
 @app.get("/health")
@@ -106,5 +108,7 @@ def investigate(incident_id: int, db: Session = Depends(get_db)):
         "employee_id": incident.employee_id,
         "details": incident.details,
     }
-    investigation = investigate_incident(llm_provider, incident_dict)
-    return {"incident_id": incident_id, "investigation": investigation}
+    result = investigate_incident(
+        llm_provider, embedding_provider, db, incident_dict
+    )
+    return {"incident_id": incident_id, **result}
