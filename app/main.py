@@ -4,6 +4,8 @@ from contextlib import asynccontextmanager
 from fastapi import Depends, FastAPI, HTTPException
 from sqlalchemy.orm import Session
 
+from app.ai.investigator import investigate_incident
+from app.ai.provider import OllamaProvider
 from app.db import get_db
 from app.detection.rules import detect_brute_force
 from app.scheduler import start_scheduler, stop_scheduler
@@ -12,6 +14,7 @@ from app.simulator.attacks import generate_brute_force
 from app.simulator.generator import generate_company
 from app.simulator.models import Activity, Company, Incident, Log
 from app.simulator.service import generate_and_save_activity
+from app.simulator.tables import IncidentTable
 
 
 @asynccontextmanager
@@ -22,6 +25,8 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="AI-SOC", lifespan=lifespan)
+
+llm_provider = OllamaProvider()
 
 
 @app.get("/health")
@@ -88,3 +93,18 @@ def run_detection(company_id: int, db: Session = Depends(get_db)):
 @app.get("/enterprise/{company_id}/incidents", response_model=list[Incident])
 def read_incidents(company_id: int, db: Session = Depends(get_db)):
     return repository.get_incidents(db, company_id)
+
+
+@app.post("/incidents/{incident_id}/investigate")
+def investigate(incident_id: int, db: Session = Depends(get_db)):
+    incident = db.get(IncidentTable, incident_id)
+    if incident is None:
+        raise HTTPException(status_code=404, detail="Incident not found")
+    incident_dict = {
+        "rule": incident.rule,
+        "severity": incident.severity,
+        "employee_id": incident.employee_id,
+        "details": incident.details,
+    }
+    investigation = investigate_incident(llm_provider, incident_dict)
+    return {"incident_id": incident_id, "investigation": investigation}

@@ -43,6 +43,8 @@ def detect_brute_force(db: Session, company_id: int) -> list[dict]:
                     "failed_attempts": fail_count,
                     "window_minutes": BRUTE_FORCE_WINDOW_MINUTES,
                     "threshold": BRUTE_FORCE_THRESHOLD,
+                    "mitre_technique": "T1110",
+                    "mitre_name": "Brute Force",
                 },
             }
         )
