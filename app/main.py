@@ -2,6 +2,7 @@
 from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, HTTPException
+from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
 from app.ai.embeddings import EmbeddingProvider
@@ -29,6 +30,11 @@ app = FastAPI(title="AI-SOC", lifespan=lifespan)
 
 llm_provider = OllamaProvider()
 embedding_provider = EmbeddingProvider()
+
+
+@app.get("/")
+def dashboard():
+    return FileResponse("app/static/dashboard.html")
 
 
 @app.get("/health")
