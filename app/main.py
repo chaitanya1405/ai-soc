@@ -3,8 +3,9 @@ from sqlalchemy.orm import Session
 
 from app.db import get_db
 from app.simulator import repository
+from app.simulator.activity import generate_activities
 from app.simulator.generator import generate_company
-from app.simulator.models import Company
+from app.simulator.models import Activity, Company
 
 app = FastAPI(title="AI-SOC")
 
@@ -26,3 +27,18 @@ def read_enterprise(company_id: int, db: Session = Depends(get_db)):
     if company is None:
         raise HTTPException(status_code=404, detail="Company not found")
     return company
+
+
+@app.post("/enterprise/{company_id}/activity")
+def create_activity(company_id: int, count: int = 50, db: Session = Depends(get_db)):
+    employee_ids = repository.get_employee_ids(db, company_id)
+    if not employee_ids:
+        raise HTTPException(status_code=404, detail="Company not found")
+    activities = generate_activities(employee_ids, count)
+    saved = repository.save_activities(db, activities)
+    return {"saved": saved}
+
+
+@app.get("/enterprise/{company_id}/activity", response_model=list[Activity])
+def read_activity(company_id: int, db: Session = Depends(get_db)):
+    return repository.get_activities(db, company_id)

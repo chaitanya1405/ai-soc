@@ -1,4 +1,4 @@
-﻿from sqlalchemy import Column, ForeignKey, Integer, String
+﻿from sqlalchemy import Column, DateTime, ForeignKey, Integer, String
 from sqlalchemy.orm import relationship
 
 from app.db import Base
@@ -26,3 +26,18 @@ class EmployeeTable(Base):
 
     company_id = Column(Integer, ForeignKey("companies.id"), nullable=False)
     company = relationship("CompanyTable", back_populates="employees")
+
+    activities = relationship(
+        "ActivityTable", back_populates="employee", cascade="all, delete-orphan"
+    )
+
+
+class ActivityTable(Base):
+    __tablename__ = "activities"
+
+    id = Column(Integer, primary_key=True, index=True)
+    activity_type = Column(String, nullable=False)
+    timestamp = Column(DateTime(timezone=True), nullable=False)
+
+    employee_id = Column(Integer, ForeignKey("employees.id"), nullable=False)
+    employee = relationship("EmployeeTable", back_populates="activities")
