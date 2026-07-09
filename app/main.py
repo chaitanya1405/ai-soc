@@ -9,7 +9,7 @@ from app.ai.embeddings import EmbeddingProvider
 from app.ai.investigator import investigate_incident
 from app.ai.provider import OllamaProvider
 from app.db import get_db
-from app.detection.rules import detect_brute_force
+from app.detection.service import run_and_save_detection
 from app.scheduler import start_scheduler, stop_scheduler
 from app.simulator import repository
 from app.simulator.attacks import generate_brute_force
@@ -91,11 +91,8 @@ def inject_brute_force(company_id: int, db: Session = Depends(get_db)):
 
 @app.post("/enterprise/{company_id}/detect")
 def run_detection(company_id: int, db: Session = Depends(get_db)):
-    findings = detect_brute_force(db, company_id)
-    if not findings:
-        return {"incidents_created": 0, "findings": []}
-    saved = repository.save_incidents(db, findings)
-    return {"incidents_created": len(saved), "findings": findings}
+    created = run_and_save_detection(db, company_id)
+    return {"incidents_created": created}
 
 
 @app.get("/enterprise/{company_id}/incidents", response_model=list[Incident])
