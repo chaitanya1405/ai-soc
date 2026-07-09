@@ -2,7 +2,12 @@
 from sqlalchemy.orm import Session
 
 from app.simulator.models import Company as CompanyModel
-from app.simulator.tables import ActivityTable, CompanyTable, EmployeeTable
+from app.simulator.tables import (
+    ActivityTable,
+    CompanyTable,
+    EmployeeTable,
+    LogTable,
+)
 
 
 def save_company(db: Session, company: CompanyModel) -> CompanyTable:
@@ -53,3 +58,26 @@ def get_activities(
         .limit(limit)
     )
     return list(db.execute(stmt).scalars().all())
+
+
+def save_logs(db: Session, logs: list[dict]) -> int:
+    rows = [LogTable(**log) for log in logs]
+    db.add_all(rows)
+    db.commit()
+    return len(rows)
+
+
+def get_logs(db: Session, company_id: int, limit: int = 20) -> list[LogTable]:
+    stmt = (
+        select(LogTable)
+        .join(EmployeeTable, LogTable.employee_id == EmployeeTable.id)
+        .where(EmployeeTable.company_id == company_id)
+        .order_by(LogTable.timestamp.desc())
+        .limit(limit)
+    )
+    return list(db.execute(stmt).scalars().all())
+
+
+def get_all_company_ids(db: Session) -> list[int]:
+    rows = db.execute(select(CompanyTable.id)).all()
+    return [r[0] for r in rows]

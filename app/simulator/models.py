@@ -28,3 +28,16 @@ class Activity(BaseModel):
     employee_id: int
     activity_type: str
     timestamp: datetime
+
+
+class Log(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    timestamp: datetime
+    log_source: str
+    event_type: str
+    source_ip: str
+    hostname: str
+    status: str
+    employee_id: int

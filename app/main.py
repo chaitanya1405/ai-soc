@@ -1,13 +1,24 @@
-﻿from fastapi import Depends, FastAPI, HTTPException
+﻿from contextlib import asynccontextmanager
+
+from fastapi import Depends, FastAPI, HTTPException
 from sqlalchemy.orm import Session
 
 from app.db import get_db
+from app.scheduler import start_scheduler, stop_scheduler
 from app.simulator import repository
-from app.simulator.activity import generate_activities
 from app.simulator.generator import generate_company
-from app.simulator.models import Activity, Company
+from app.simulator.models import Activity, Company, Log
+from app.simulator.service import generate_and_save_activity
 
-app = FastAPI(title="AI-SOC")
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    start_scheduler()
+    yield
+    stop_scheduler()
+
+
+app = FastAPI(title="AI-SOC", lifespan=lifespan)
 
 
 @app.get("/health")
@@ -31,14 +42,19 @@ def read_enterprise(company_id: int, db: Session = Depends(get_db)):
 
 @app.post("/enterprise/{company_id}/activity")
 def create_activity(company_id: int, count: int = 50, db: Session = Depends(get_db)):
-    employee_ids = repository.get_employee_ids(db, company_id)
-    if not employee_ids:
-        raise HTTPException(status_code=404, detail="Company not found")
-    activities = generate_activities(employee_ids, count)
-    saved = repository.save_activities(db, activities)
+    saved = generate_and_save_activity(db, company_id, count)
+    if saved == 0:
+        raise HTTPException(
+            status_code=404, detail="Company not found or has no employees"
+        )
     return {"saved": saved}
 
 
 @app.get("/enterprise/{company_id}/activity", response_model=list[Activity])
 def read_activity(company_id: int, db: Session = Depends(get_db)):
     return repository.get_activities(db, company_id)
+
+
+@app.get("/enterprise/{company_id}/logs", response_model=list[Log])
+def read_logs(company_id: int, db: Session = Depends(get_db)):
+    return repository.get_logs(db, company_id)

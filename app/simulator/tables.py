@@ -30,6 +30,9 @@ class EmployeeTable(Base):
     activities = relationship(
         "ActivityTable", back_populates="employee", cascade="all, delete-orphan"
     )
+    logs = relationship(
+        "LogTable", back_populates="employee", cascade="all, delete-orphan"
+    )
 
 
 class ActivityTable(Base):
@@ -41,3 +44,18 @@ class ActivityTable(Base):
 
     employee_id = Column(Integer, ForeignKey("employees.id"), nullable=False)
     employee = relationship("EmployeeTable", back_populates="activities")
+
+
+class LogTable(Base):
+    __tablename__ = "logs"
+
+    id = Column(Integer, primary_key=True, index=True)
+    timestamp = Column(DateTime(timezone=True), nullable=False)
+    log_source = Column(String, nullable=False)
+    event_type = Column(String, nullable=False)
+    source_ip = Column(String, nullable=False)
+    hostname = Column(String, nullable=False)
+    status = Column(String, nullable=False)
+
+    employee_id = Column(Integer, ForeignKey("employees.id"), nullable=False)
+    employee = relationship("EmployeeTable", back_populates="logs")
