@@ -1,4 +1,5 @@
-﻿from contextlib import asynccontextmanager
+﻿import random
+from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, HTTPException
 from sqlalchemy.orm import Session
@@ -6,6 +7,7 @@ from sqlalchemy.orm import Session
 from app.db import get_db
 from app.scheduler import start_scheduler, stop_scheduler
 from app.simulator import repository
+from app.simulator.attacks import generate_brute_force
 from app.simulator.generator import generate_company
 from app.simulator.models import Activity, Company, Log
 from app.simulator.service import generate_and_save_activity
@@ -58,3 +60,16 @@ def read_activity(company_id: int, db: Session = Depends(get_db)):
 @app.get("/enterprise/{company_id}/logs", response_model=list[Log])
 def read_logs(company_id: int, db: Session = Depends(get_db)):
     return repository.get_logs(db, company_id)
+
+
+@app.post("/enterprise/{company_id}/attack/brute-force")
+def inject_brute_force(company_id: int, db: Session = Depends(get_db)):
+    employee_ids = repository.get_employee_ids(db, company_id)
+    if not employee_ids:
+        raise HTTPException(
+            status_code=404, detail="Company not found or has no employees"
+        )
+    victim = random.choice(employee_ids)
+    logs, ground_truth = generate_brute_force(victim)
+    repository.save_logs(db, logs)
+    return {"injected": len(logs), "ground_truth": ground_truth}
