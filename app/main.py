@@ -5,11 +5,12 @@ from fastapi import Depends, FastAPI, HTTPException
 from sqlalchemy.orm import Session
 
 from app.db import get_db
+from app.detection.rules import detect_brute_force
 from app.scheduler import start_scheduler, stop_scheduler
 from app.simulator import repository
 from app.simulator.attacks import generate_brute_force
 from app.simulator.generator import generate_company
-from app.simulator.models import Activity, Company, Log
+from app.simulator.models import Activity, Company, Incident, Log
 from app.simulator.service import generate_and_save_activity
 
 
@@ -73,3 +74,17 @@ def inject_brute_force(company_id: int, db: Session = Depends(get_db)):
     logs, ground_truth = generate_brute_force(victim)
     repository.save_logs(db, logs)
     return {"injected": len(logs), "ground_truth": ground_truth}
+
+
+@app.post("/enterprise/{company_id}/detect")
+def run_detection(company_id: int, db: Session = Depends(get_db)):
+    findings = detect_brute_force(db, company_id)
+    if not findings:
+        return {"incidents_created": 0, "findings": []}
+    saved = repository.save_incidents(db, findings)
+    return {"incidents_created": len(saved), "findings": findings}
+
+
+@app.get("/enterprise/{company_id}/incidents", response_model=list[Incident])
+def read_incidents(company_id: int, db: Session = Depends(get_db)):
+    return repository.get_incidents(db, company_id)

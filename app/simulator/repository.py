@@ -6,6 +6,7 @@ from app.simulator.tables import (
     ActivityTable,
     CompanyTable,
     EmployeeTable,
+    IncidentTable,
     LogTable,
 )
 
@@ -73,6 +74,25 @@ def get_logs(db: Session, company_id: int, limit: int = 20) -> list[LogTable]:
         .join(EmployeeTable, LogTable.employee_id == EmployeeTable.id)
         .where(EmployeeTable.company_id == company_id)
         .order_by(LogTable.timestamp.desc())
+        .limit(limit)
+    )
+    return list(db.execute(stmt).scalars().all())
+
+
+def save_incidents(db: Session, incidents: list[dict]) -> list[IncidentTable]:
+    rows = [IncidentTable(**inc) for inc in incidents]
+    db.add_all(rows)
+    db.commit()
+    for row in rows:
+        db.refresh(row)
+    return rows
+
+
+def get_incidents(db: Session, company_id: int, limit: int = 50) -> list[IncidentTable]:
+    stmt = (
+        select(IncidentTable)
+        .where(IncidentTable.company_id == company_id)
+        .order_by(IncidentTable.created_at.desc())
         .limit(limit)
     )
     return list(db.execute(stmt).scalars().all())

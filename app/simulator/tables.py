@@ -1,4 +1,12 @@
-﻿from sqlalchemy import Column, DateTime, ForeignKey, Integer, String
+﻿from sqlalchemy import (
+    JSON,
+    Column,
+    DateTime,
+    ForeignKey,
+    Integer,
+    String,
+    func,
+)
 from sqlalchemy.orm import relationship
 
 from app.db import Base
@@ -59,3 +67,15 @@ class LogTable(Base):
 
     employee_id = Column(Integer, ForeignKey("employees.id"), nullable=False)
     employee = relationship("EmployeeTable", back_populates="logs")
+
+
+class IncidentTable(Base):
+    __tablename__ = "incidents"
+
+    id = Column(Integer, primary_key=True, index=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    rule = Column(String, nullable=False)
+    severity = Column(String, nullable=False)
+    company_id = Column(Integer, ForeignKey("companies.id"), nullable=False)
+    employee_id = Column(Integer, ForeignKey("employees.id"), nullable=False)
+    details = Column(JSON, nullable=False)

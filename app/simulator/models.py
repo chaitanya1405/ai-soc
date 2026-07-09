@@ -41,3 +41,15 @@ class Log(BaseModel):
     hostname: str
     status: str
     employee_id: int
+
+
+class Incident(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    created_at: datetime
+    rule: str
+    severity: str
+    company_id: int
+    employee_id: int
+    details: dict
