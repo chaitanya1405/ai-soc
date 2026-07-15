@@ -20,6 +20,9 @@ def save_company(db: Session, company: CompanyModel) -> CompanyTable:
                 email=e.email,
                 role=e.role,
                 department=e.department,
+                home_city=e.home_city,
+                home_lat=e.home_lat,
+                home_lon=e.home_lon,
             )
             for e in company.employees
         ],

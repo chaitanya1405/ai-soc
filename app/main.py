@@ -17,6 +17,7 @@ from app.simulator.generator import generate_company
 from app.simulator.models import Activity, Company, Incident, Log
 from app.simulator.service import generate_and_save_activity
 from app.simulator.tables import IncidentTable
+from app.simulator.travel_attack import generate_impossible_travel
 
 
 @asynccontextmanager
@@ -85,6 +86,19 @@ def inject_brute_force(company_id: int, db: Session = Depends(get_db)):
         )
     victim = random.choice(employee_ids)
     logs, ground_truth = generate_brute_force(victim)
+    repository.save_logs(db, logs)
+    return {"injected": len(logs), "ground_truth": ground_truth}
+
+
+@app.post("/enterprise/{company_id}/attack/impossible-travel")
+def inject_impossible_travel(company_id: int, db: Session = Depends(get_db)):
+    employee_ids = repository.get_employee_ids(db, company_id)
+    if not employee_ids:
+        raise HTTPException(
+            status_code=404, detail="Company not found or has no employees"
+        )
+    victim = random.choice(employee_ids)
+    logs, ground_truth = generate_impossible_travel(victim)
     repository.save_logs(db, logs)
     return {"injected": len(logs), "ground_truth": ground_truth}
 

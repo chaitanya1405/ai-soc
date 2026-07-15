@@ -16,7 +16,7 @@ ACTIVITY_MAP = {
 }
 
 
-def activity_to_log(activity: dict) -> dict:
+def activity_to_log(activity: dict, home: dict) -> dict:
     log_source, event_type, status = ACTIVITY_MAP.get(
         activity["activity_type"], ("unknown", "unknown", "info")
     )
@@ -28,5 +28,8 @@ def activity_to_log(activity: dict) -> dict:
         "source_ip": fake.ipv4_public(),
         "hostname": f"WKS-{employee_id:04d}",
         "status": status,
+        "city": home["city"],
+        "lat": home["lat"],
+        "lon": home["lon"],
         "employee_id": employee_id,
     }

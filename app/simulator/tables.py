@@ -2,6 +2,7 @@
     JSON,
     Column,
     DateTime,
+    Float,
     ForeignKey,
     Integer,
     String,
@@ -31,6 +32,9 @@ class EmployeeTable(Base):
     email = Column(String, nullable=False)
     role = Column(String, nullable=False)
     department = Column(String, nullable=False)
+    home_city = Column(String, nullable=True)
+    home_lat = Column(Float, nullable=True)
+    home_lon = Column(Float, nullable=True)
 
     company_id = Column(Integer, ForeignKey("companies.id"), nullable=False)
     company = relationship("CompanyTable", back_populates="employees")
@@ -64,6 +68,9 @@ class LogTable(Base):
     source_ip = Column(String, nullable=False)
     hostname = Column(String, nullable=False)
     status = Column(String, nullable=False)
+    city = Column(String, nullable=True)
+    lat = Column(Float, nullable=True)
+    lon = Column(Float, nullable=True)
 
     employee_id = Column(Integer, ForeignKey("employees.id"), nullable=False)
     employee = relationship("EmployeeTable", back_populates="logs")

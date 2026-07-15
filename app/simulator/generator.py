@@ -1,5 +1,6 @@
 ﻿from faker import Faker
 
+from app.simulator.geo import random_city
 from app.simulator.models import Company, Employee
 
 fake = Faker()
@@ -18,6 +19,7 @@ def generate_company(employee_count: int = 10) -> Company:
         first = name.split(" ")[0]
         last = name.split(" ")[-1]
         email = f"{first}.{last}@{domain}".lower()
+        home = random_city()
         employees.append(
             Employee(
                 id=i,
@@ -25,6 +27,9 @@ def generate_company(employee_count: int = 10) -> Company:
                 email=email,
                 role=fake.random_element(ROLES),
                 department=fake.random_element(DEPARTMENTS),
+                home_city=home["city"],
+                home_lat=home["lat"],
+                home_lon=home["lon"],
             )
         )
 

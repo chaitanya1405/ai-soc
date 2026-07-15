@@ -11,6 +11,9 @@ class Employee(BaseModel):
     email: str
     role: str
     department: str
+    home_city: str | None = None
+    home_lat: float | None = None
+    home_lon: float | None = None
 
 
 class Company(BaseModel):
