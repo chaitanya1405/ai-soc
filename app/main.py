@@ -22,6 +22,8 @@ from app.simulator.travel_attack import generate_impossible_travel
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    from app.startup import initialize
+    initialize()
     start_scheduler()
     yield
     stop_scheduler()
@@ -129,3 +131,4 @@ def investigate(incident_id: int, db: Session = Depends(get_db)):
         llm_provider, embedding_provider, db, incident_dict
     )
     return {"incident_id": incident_id, **result}
+

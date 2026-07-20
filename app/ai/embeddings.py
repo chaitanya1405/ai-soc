@@ -1,15 +1,17 @@
 ﻿import httpx
 
+from app.config import settings
+
 
 class EmbeddingProvider:
     def __init__(
         self,
-        model: str = "nomic-embed-text",
-        base_url: str = "http://localhost:11434",
+        model: str | None = None,
+        base_url: str | None = None,
         timeout: float = 60.0,
     ):
-        self.model = model
-        self.base_url = base_url
+        self.model = model or settings.EMBED_MODEL
+        self.base_url = base_url or settings.OLLAMA_BASE_URL
         self.timeout = timeout
 
     def embed(self, text: str) -> list[float]:

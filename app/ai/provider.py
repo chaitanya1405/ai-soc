@@ -2,6 +2,8 @@
 
 import httpx
 
+from app.config import settings
+
 
 class LLMProvider(ABC):
     @abstractmethod
@@ -12,13 +14,13 @@ class LLMProvider(ABC):
 class OllamaProvider(LLMProvider):
     def __init__(
         self,
-        model: str = "llama3.1:8b",
-        base_url: str = "http://localhost:11434",
-        timeout: float = 120.0,
+        model: str | None = None,
+        base_url: str | None = None,
+        timeout: float | None = None,
     ):
-        self.model = model
-        self.base_url = base_url
-        self.timeout = timeout
+        self.model = model or settings.LLM_MODEL
+        self.base_url = base_url or settings.OLLAMA_BASE_URL
+        self.timeout = timeout or settings.LLM_TIMEOUT
 
     def generate(self, prompt: str) -> str:
         response = httpx.post(

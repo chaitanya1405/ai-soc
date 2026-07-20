@@ -1,0 +1,33 @@
+﻿services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: soc-postgres
+    environment:
+      POSTGRES_PASSWORD: socpass
+      POSTGRES_DB: aisoc
+    ports:
+      - "5432:5432"
+    volumes:
+      - soc-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d aisoc"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build: .
+    container_name: soc-app
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://postgres:socpass@db:5432/aisoc
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+    ports:
+      - "8000:8000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+volumes:
+  soc-pgdata:
