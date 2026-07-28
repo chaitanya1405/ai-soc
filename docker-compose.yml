@@ -14,7 +14,6 @@
       interval: 5s
       timeout: 3s
       retries: 10
-
   app:
     build: .
     container_name: soc-app
@@ -24,10 +23,10 @@
     environment:
       DATABASE_URL: postgresql://postgres:socpass@db:5432/aisoc
       OLLAMA_BASE_URL: http://host.docker.internal:11434
+    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"
     ports:
       - "8000:8000"
     extra_hosts:
       - "host.docker.internal:host-gateway"
-
 volumes:
   soc-pgdata:
